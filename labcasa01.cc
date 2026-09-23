@@ -28,17 +28,7 @@
 #include "ns3/gnuplot.h"                          //Para GnuPlot
 #include "ns3/ipv4-l3-protocol.h"
 #include "ns3/traffic-control-module.h"
-
-// Network Topology
-// 
-//       n0 --------\
-//                   \
-//                    r0 ======== r1 -------- n2
-//                   /             \
-//       n1 --------/               \-------- n3
-//
-//              n0 -> n2
-//              n1 -> n3       
+     
 
 using namespace ns3;
 
