@@ -22,23 +22,27 @@
 #include "ns3/internet-module.h"
 #include "ns3/point-to-point-module.h"
 #include "ns3/applications-module.h"
-#include "ns3/flow-monitor-helper.h"
+#include "ns3/flow-monitor-helper.h"              //Para uso do FlowMonitor
 #include "ns3/flow-monitor.h"
-#include "ns3/ipv4-flow-classifier.h"
-#include "ns3/gnuplot.h"
+#include "ns3/ipv4-flow-classifier.h"             //Para classificador do fluxo
+#include "ns3/gnuplot.h"                          //Para GnuPlot
 #include "ns3/ipv4-l3-protocol.h"
 #include "ns3/traffic-control-module.h"
+     
 
 using namespace ns3;
 
+
 NS_LOG_COMPONENT_DEFINE ("UDPGargalo");
 
+// datasets (novo)
 Gnuplot2dDataset datasetNode0;
 Gnuplot2dDataset datasetNode1;
 Gnuplot2dDataset datasetR0;
 
 std::ofstream saida;
 
+// funções pra os novos datasets (novo)
 void
 P2PTXQueueNode0(uint32_t oldValue, uint32_t newValue){
   double time = Simulator::Now().GetSeconds();
@@ -77,26 +81,38 @@ std::string yLegend, std::string xRange, std::string yRange) {
   std::string graphicsFileName  = fileNameWithNoExtension + ".png";
   std::string plotFileName = fileNameWithNoExtension + ".plt";
 
+  // Instantiate the plot and set its title.
   Gnuplot plot (graphicsFileName);
   plot.SetTitle (plotTitle);
 
+  // Make the graphics file, which the plot file will create when it
+  // is used with Gnuplot, be a PNG file.
   plot.SetTerminal ("png");
 
+  // Set the labels for each axis.
   plot.SetLegend (xLegend, yLegend);
 
+  // Set the range for the x axis.
   plot.AppendExtra ("set xrange "+xRange);
 
+  // Set the range for the y axis.
   plot.AppendExtra ("set yrange "+yRange);
 
+  // Instantiate the dataset1, set its title, and make the points be
+  // plotted along with connecting lines.
   GnuDataset.SetTitle (dataTitle);
   GnuDataset.SetStyle (Gnuplot2dDataset::STEPS);
 
+  // Add the dataset1 to the plot.
   plot.AddDataset (GnuDataset);
 
+  // Open the plot file.
   std::ofstream plotFile (plotFileName.c_str());
 
+  // Write the plot file.
   plot.GenerateOutput (plotFile);
 
+  // Close the plot file.
   plotFile.close ();
 }
 
@@ -104,11 +120,14 @@ int
 main (int argc, char *argv[])
 {
   
-  saida.open("/home/ns3/ns-allinone-3.33/ns-3.33/LABCASA01_Q2A.csv");
+
+  saida.open("/home/ns3/ns-allinone-3.33/ns-3.33/LABCASA01.csv");
+
 
   // Parse de Comandos (novo)
   std::string DataRate="2Mbps";
   std::string Delay="48ms";
+
 
   // tempo da simulacao (novo)
   uint32_t time = 100;
@@ -184,7 +203,7 @@ main (int argc, char *argv[])
   
   Ipv4GlobalRoutingHelper::PopulateRoutingTables ();
 
-  // Cria aplicacoes servidoras nos nos 2 e 3, porta 4444
+  // Cria aplicacoes servidoras nos nos 2 e 3, porta 4444 (antiga Cria aplicacao servidora no no 3, porta 4000) (novo)
   uint16_t port = 4444;
   
   UdpServerHelper server1 (port);
@@ -235,12 +254,12 @@ main (int argc, char *argv[])
 
   // Habilita rastreamento de trafego em formato ASCII (novo)
   AsciiTraceHelper ascii;
-  accessLink.EnableAsciiAll(ascii.CreateFileStream("LABCASA01_Q2A-access.tr"));
-  bottleneckLink.EnableAsciiAll(ascii.CreateFileStream("LABCASA01_Q2A-bottleneck.tr"));
+  accessLink.EnableAsciiAll(ascii.CreateFileStream("LABCASA01-access.tr"));
+  bottleneckLink.EnableAsciiAll(ascii.CreateFileStream("LABCASA01-bottleneck.tr"));
 
   // Habilita rastreamento de trafego em formato PCAP
-  accessLink.EnablePcap ("LABCASA01_Q2A-Flow1", devicesAccessLink2.Get(1));
-  accessLink.EnablePcap ("LABCASA01_Q2A-Flow2", devicesAccessLink3.Get(1));
+  accessLink.EnablePcap ("LABCASA01-Flow1", devicesAccessLink2.Get(1));
+  accessLink.EnablePcap ("LABCASA01-Flow2", devicesAccessLink3.Get(1));
 
   // Instala FlowMonitor em todos os nos 
   Ptr<FlowMonitor> flowMonitor;
@@ -256,7 +275,7 @@ main (int argc, char *argv[])
   flowMonitor->CheckForLostPackets ();
 
   // Escreve estatisticas dos fluxos em um arquivo XML 
-  flowMonitor->SerializeToXmlFile("LABCASA01_Q2A.xml", true, true);
+  flowMonitor->SerializeToXmlFile("LABCASA01.xml", true, true);
 
   // Mostra estatisticas por fluxo
   Ptr<Ipv4FlowClassifier> classifier = DynamicCast<Ipv4FlowClassifier> (flowHelper.GetClassifier ());
@@ -280,14 +299,14 @@ main (int argc, char *argv[])
     }
 
   // novos create2Dplot file (novo)
-  Create2DPlotFile (datasetNode0,
-    "LABCASA01_Q2AFilaNode0", "Tamanho da Fila - Node 0", "Node 0", "Tempo de Simulacao (s)", "Numero de pacotes na fila", "[0:100]", "[0:100]");
+Create2DPlotFile (datasetNode0,
+  "LABCASA01FilaNode0", "Tamanho da Fila - Node 0", "Node 0", "Tempo de Simulacao (s)", "Numero de pacotes na fila", "[0:100]", "[0:100]");
 
-  Create2DPlotFile (datasetNode1,
-    "LABCASA01_Q2AFilaNode1", "Tamanho da Fila - Node 1", "Node 1", "Tempo de Simulacao (s)", "Numero de pacotes na fila", "[0:100]", "[0:100]");
+Create2DPlotFile (datasetNode1,
+  "LABCASA01FilaNode1", "Tamanho da Fila - Node 1", "Node 1", "Tempo de Simulacao (s)", "Numero de pacotes na fila", "[0:100]", "[0:100]");
 
-  Create2DPlotFile (datasetR0,
-    "LABCASA01_Q2AFilaR0", "Tamanho da Fila - R0", "R0", "Tempo de Simulacao (s)", "Numero de pacotes na fila", "[0:100]", "[0:100]");
+Create2DPlotFile (datasetR0,
+  "LABCASA01FilaR0", "Tamanho da Fila - R0", "R0", "Tempo de Simulacao (s)", "Numero de pacotes na fila", "[0:100]", "[0:100]");
   
   Simulator::Destroy ();
 
